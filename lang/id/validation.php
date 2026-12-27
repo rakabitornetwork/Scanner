@@ -1,0 +1,52 @@
+<?php
+
+return [
+    'accepted' => ':Attribute harus disetujui.',
+    'after' => ':Attribute harus berisi waktu setelah :date.',
+    'before' => ':Attribute harus berisi waktu sebelum :date.',
+    'boolean' => ':Attribute harus bernilai ya atau tidak.',
+    'confirmed' => 'Konfirmasi :attribute tidak cocok.',
+    'current_password' => 'Kata sandi saat ini salah.',
+    'date' => ':Attribute bukan tanggal yang valid.',
+    'different' => ':Attribute harus berbeda dari :other.',
+    'email' => ':Attribute harus berupa alamat email yang valid.',
+    'enum' => ':Attribute yang dipilih tidak valid.',
+    'in' => ':Attribute yang dipilih tidak valid.',
+    'integer' => ':Attribute harus berupa bilangan bulat.',
+    'max' => [
+        'numeric' => ':Attribute tidak boleh lebih dari :max.',
+        'string' => ':Attribute tidak boleh lebih dari :max karakter.',
+    ],
+    'min' => [
+        'numeric' => ':Attribute minimal :min.',
+        'string' => ':Attribute minimal :min karakter.',
+    ],
+    'not_regex' => 'Format :attribute tidak valid.',
+    'password' => [
+        'letters' => ':Attribute harus memuat huruf.',
+        'mixed' => ':Attribute harus memuat huruf besar dan huruf kecil.',
+        'numbers' => ':Attribute harus memuat angka.',
+    ],
+    'required' => ':Attribute wajib diisi.',
+    'required_if' => ':Attribute wajib diisi bila :other bernilai :value.',
+    'string' => ':Attribute harus berupa teks.',
+    'url' => ':Attribute harus berupa URL http atau https yang valid.',
+
+    'attributes' => [
+        'auth_bearer' => 'bearer token',
+        'auth_cookie' => 'cookie',
+        'auth_headers' => 'header khusus',
+        'authorization_confirmed' => 'konfirmasi izin',
+        'base_url' => 'URL dasar',
+        'current_password' => 'kata sandi saat ini',
+        'email' => 'email',
+        'lab_mode' => 'profil lab',
+        'mode' => 'mode scan',
+        'name' => 'nama',
+        'password' => 'kata sandi',
+        'scheduled_at' => 'jadwal',
+        'scope_regex' => 'pola scope',
+        'status' => 'status',
+        'status_note' => 'catatan',
+    ],
+];
