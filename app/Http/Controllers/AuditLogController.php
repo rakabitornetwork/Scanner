@@ -1,0 +1,16 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\AuditLog;
+use Illuminate\View\View;
+
+class AuditLogController extends Controller
+{
+    public function index(): View
+    {
+        return view('audit-logs.index', [
+            'auditLogs' => AuditLog::with('target')->latest('id')->paginate(50),
+        ]);
+    }
+}

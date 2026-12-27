@@ -1,58 +1,177 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Web Vulnerability Scanner
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Pemindai celah keamanan aplikasi web dengan dashboard gelap, dibangun dengan Laravel 13, SQLite (WAL), Blade, Tailwind CSS, Alpine.js, dan Chart.js dari CDN. Tidak ada langkah build frontend.
 
-## About Laravel
+> Pindai hanya aplikasi yang Anda miliki atau yang izin pengujiannya Anda pegang secara tertulis.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Pemasangan
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+Kebutuhan: PHP 8.4 dengan ekstensi `curl`, `dom`, `intl`, `mbstring`, `openssl`, `pcntl`, `pdo_sqlite`, `sockets`, serta Composer.
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
-
-## Learning Laravel
-
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
-
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
-
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
-
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
-
-```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+```sh
+composer install --no-dev --optimize-autoloader
+cp .env.example .env
+php artisan key:generate
+touch database/database.sqlite
+php artisan migrate --seed --force
+php artisan config:cache && php artisan route:cache && php artisan view:cache
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+Seeder membuat akun `ADMIN_EMAIL`. Bila `ADMIN_PASSWORD` kosong, kata sandi acak ditampilkan sekali di terminal. Kata sandi awal wajib diganti saat login pertama.
 
-## Contributing
+Arahkan document root ke folder `public/`. Di produksi, setel `APP_ENV=production`, `APP_DEBUG=false`, dan `SESSION_SECURE_COOKIE=true`. Simpan cadangan `APP_KEY`: tanpa kunci itu, kredensial target tidak dapat didekripsi.
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+## Konfigurasi
 
-## Code of Conduct
+| Variabel | Bawaan | Kegunaan |
+| --- | --- | --- |
+| `LAB_MODE` | `false` | Mengizinkan target berprofil lab di loopback dan jaringan privat |
+| `ADMIN_EMAIL`, `ADMIN_PASSWORD` | `amon@teslatech.my.id`, acak | Akun awal |
+| `SCANNER_REQUESTS_PER_SECOND` | `5` | Batas laju per host, berlaku lintas worker |
+| `SCANNER_CONCURRENT_SCANS` | `2` | Jumlah scan bersamaan; selalu maksimal satu per host |
+| `SCANNER_MAX_REQUESTS` | `3000` | Batas request per scan |
+| `SCANNER_REQUEST_TIMEOUT` | `10` | Batas waktu request dalam detik |
+| `SCANNER_VERIFICATION_DAYS` | `90` | Masa berlaku verifikasi kepemilikan |
+| `SCANNER_HEADLESS_BINARY` | kosong | Path Chrome/Chromium untuk verifikasi DOM XSS (opsional) |
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+Pengaturan lain ada di `config/scanner.php`.
 
-## Security Vulnerabilities
+## Alur kerja
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+1. Tambahkan target, lalu buktikan kepemilikan lewat DNS TXT atau berkas di situs.
+2. Centang pernyataan izin tertulis, pilih mode, dan mulai atau jadwalkan scan.
+3. Tinjau temuan beserta bukti dan langkah perbaikannya.
+4. Setelah memperbaiki, jalankan uji ulang per temuan atau scan baru. Status `Fixed (Verified)` hanya diberikan oleh pemeriksaan, tidak dapat dipilih manual.
 
-## License
+| Mode | Yang dijalankan |
+| --- | --- |
+| Pasif | Crawl ringan (20 halaman), header, cookie, TLS, CORS, banner, pesan galat |
+| Aktif | Crawl lengkap dengan robots.txt dan sitemap, berkas sensitif, probe XSS, SQLi, open redirect, path traversal, SSRF |
+| Penuh | Keduanya |
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+**Jeda** dapat dilanjutkan. **Hentikan** menyimpan hasil parsial tanpa skor. **Batalkan** langsung mengakhiri scan.
+
+## Pengaman
+
+- **Scope lock:** hanya host dan port target, ditambah pola regex opsional. Redirect tidak diikuti otomatis.
+- **Anti-SSRF:** semua alamat hasil resolusi diperiksa, lalu cURL dikunci ke alamat itu agar DNS rebinding tidak berpengaruh. Metadata cloud dan link-local selalu diblokir, termasuk untuk lab. Target lab yang mengarah ke alamat publik ditolak.
+- **Tanpa perubahan data:** formulir POST hanya diuji pada target lab. Tautan seperti logout dan hapus dilewati (`dangerous_url_pattern`).
+- **Circuit breaker:** lima kegagalan berturut-turut menjeda scan.
+- **Kredensial:** dienkripsi, tidak dikirim lewat HTTP bila target memakai HTTPS, dan tidak dikirim bila sertifikat tidak valid (kecuali lab).
+- **Bukti:** nilai yang tampak seperti rahasia disamarkan sebelum disimpan. Isi `.env` dan berkas sistem tidak pernah disimpan.
+
+Semua akun memiliki hak yang sama dan dapat melihat semua target.
+
+## Struktur direktori
+
+```text
+app/
+├── Enums/                    Mode, status, fase, severity, confidence
+├── Http/                     Controller, form request, middleware
+├── Jobs/                     RunScanJob, RetestFindingJob, VerifyDomReflectionJob
+├── Models/                   Target, Scan, Endpoint, Finding, AuditLog, User
+└── Services/Scanner/
+    ├── ScanEngine.php        Menjalankan fase scan dalam potongan waktu pendek
+    ├── ScanLifecycle.php     Mulai, jeda, lanjut, henti, batal
+    ├── Crawler.php           Tautan, formulir, robots.txt, sitemap.xml
+    ├── FindingRetester.php   Uji ulang satu temuan
+    ├── TargetVerifier.php    Bukti kepemilikan DNS dan berkas
+    ├── Http/                 SsrfGuard, TargetScope, HostThrottle, ScanHttpClient
+    ├── Passive/              PassiveScanner, analyzer, inspeksi TLS
+    ├── Active/               ActiveScanner, probe, headless browser
+    └── Support/              RuleCatalog, sanitasi bukti, deduplikasi, skor, diff
+config/scanner.php            Batas dan pengaturan
+resources/remediation/        Kamus perbaikan (Markdown) per jenis temuan
+```
+
+Aturan baru didaftarkan di `RuleCatalog` beserta berkas Markdown di `resources/remediation/`.
+
+## Worker di VPS
+
+Scan hanya berjalan bila worker aktif. Contoh di bawah memakai `/home/scanner/public_html` dan pengguna `scanner`. Worker dan PHP web harus dapat menulis ke folder `database/` dan `storage/`, karena SQLite WAL membuat berkas `-wal` dan `-shm`.
+
+### systemd
+
+`/etc/systemd/system/webvulnscanner@.service`
+
+```ini
+[Unit]
+Description=Web Vulnerability Scanner worker %i
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=scanner
+Group=scanner.test
+WorkingDirectory=/home/scanner/public_html
+ExecStart=/usr/bin/php artisan queue:work --queue=default --sleep=3 --timeout=300 --max-time=3600 --memory=256
+Restart=always
+RestartSec=5
+TimeoutStopSec=310
+KillSignal=SIGTERM
+UMask=0007
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+
+[Install]
+WantedBy=multi-user.target
+```
+
+```sh
+sudo systemctl daemon-reload
+sudo systemctl enable --now webvulnscanner@1 webvulnscanner@2
+journalctl -u 'webvulnscanner@*' -f
+```
+
+Dua worker sesuai dengan `SCANNER_CONCURRENT_SCANS=2`. Setelah memperbarui kode, jalankan `php artisan queue:restart`.
+
+### Worker headless (opsional)
+
+Setel `SCANNER_HEADLESS_BINARY=/usr/bin/google-chrome`, lalu salin unit di atas menjadi `webvulnscanner-headless.service` dengan perintah berikut. Jangan jalankan sebagai root.
+
+```ini
+ExecStart=/usr/bin/php artisan queue:work --queue=headless --sleep=5 --timeout=330 --max-time=3600
+```
+
+### Supervisor
+
+`/etc/supervisor/conf.d/webvulnscanner.conf`
+
+```ini
+[program:webvulnscanner]
+command=/usr/bin/php /home/scanner/public_html/artisan queue:work --queue=default --sleep=3 --timeout=300 --max-time=3600 --memory=256
+process_name=%(program_name)s_%(process_num)02d
+numprocs=2
+user=scanner
+umask=007
+autostart=true
+autorestart=true
+stopasgroup=true
+killasgroup=true
+stopwaitsecs=310
+redirect_stderr=true
+stdout_logfile=/home/scanner/public_html/storage/logs/worker.log
+```
+
+```sh
+sudo supervisorctl reread && sudo supervisorctl update
+```
+
+`--timeout` harus lebih kecil dari `retry_after` di `config/queue.php` (360 detik).
+
+## Uji coba di lab lokal
+
+```sh
+docker run --rm -d --name juice-shop -p 127.0.0.1:3000:3000 bkimminich/juice-shop
+docker run --rm -d --name dvwa -p 127.0.0.1:4280:80 vulnerables/web-dvwa
+```
+
+Setel `LAB_MODE=true`, tambahkan `http://127.0.0.1:3000/` atau `http://127.0.0.1:4280/` dengan profil lab, lalu jalankan mode Penuh. DVWA memerlukan cookie login, misalnya `PHPSESSID=...; security=low`. Juice Shop adalah SPA, sehingga crawler tanpa JavaScript hanya menemukan sebagian endpoint-nya. Matikan `LAB_MODE` setelah selesai.
+
+## Pengembangan
+
+```sh
+php artisan test --compact
+vendor/bin/pint
+```
