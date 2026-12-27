@@ -7,13 +7,20 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\FindingController;
 use App\Http\Controllers\FindingRetestController;
 use App\Http\Controllers\LabModeController;
+use App\Http\Controllers\QuickCheckController;
 use App\Http\Controllers\ScanController;
 use App\Http\Controllers\ScanReportController;
 use App\Http\Controllers\ScanStateController;
 use App\Http\Controllers\TargetController;
 use App\Http\Controllers\TargetVerificationController;
 use App\Http\Middleware\EnsurePasswordIsChanged;
+use App\Http\Middleware\EnsureQuickCheckIsEnabled;
 use Illuminate\Support\Facades\Route;
+
+Route::middleware(EnsureQuickCheckIsEnabled::class)->group(function () {
+    Route::get('/cek-cepat', [QuickCheckController::class, 'create'])->name('quick-check.create');
+    Route::post('/cek-cepat', [QuickCheckController::class, 'store'])->middleware('throttle:quick-check')->name('quick-check.store');
+});
 
 Route::middleware('guest')->group(function () {
     Route::get('/login', [SessionController::class, 'create'])->name('login');

@@ -13,4 +13,7 @@
         <button class="btn-primary">Masuk</button>
     </form>
     <p class="text-xs text-muted">Gunakan hanya untuk aplikasi yang Anda miliki atau yang izin pengujiannya Anda pegang secara tertulis. Semua tindakan dicatat.</p>
+    @if (config('scanner.quick_check.enabled'))
+        <p class="text-sm"><a href="{{ route('quick-check.create') }}" class="text-accent underline">Cek Cepat tanpa akun</a></p>
+    @endif
 </x-guest-layout>

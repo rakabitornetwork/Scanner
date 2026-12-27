@@ -32,6 +32,9 @@ Arahkan document root ke folder `public/`. Di produksi, setel `APP_ENV=productio
 | `SCANNER_REQUEST_TIMEOUT` | `10` | Batas waktu request dalam detik |
 | `SCANNER_VERIFICATION_DAYS` | `90` | Masa berlaku verifikasi kepemilikan |
 | `SCANNER_HEADLESS_BINARY` | kosong | Path Chrome/Chromium untuk menemukan halaman aplikasi JavaScript (SPA) dan memverifikasi DOM XSS (opsional) |
+| `SCANNER_QUICK_CHECK` | `true` | Halaman publik `/cek-cepat`; `false` menutupnya |
+| `SCANNER_QUICK_CHECK_GLOBAL_PER_HOUR` | `200` | Batas Cek Cepat per jam untuk semua pengunjung |
+| `TRUSTED_PROXIES` | kosong | Alamat reverse proxy, dipisah koma, agar IP asli pengunjung dipakai di batas laju dan audit log |
 
 Pengaturan lain ada di `config/scanner.php`.
 
@@ -51,6 +54,10 @@ Pengaturan lain ada di `config/scanner.php`.
 Halaman yang dibangun dengan JavaScript (Inertia, React, Vue, dan sejenisnya) dirender dengan Chrome untuk menemukan tautan dan formulirnya, bila `SCANNER_HEADLESS_BINARY` disetel. Chrome berjalan tanpa login, jadi untuk halaman SPA di balik login, isi **URL awal** pada target. Endpoint yang hanya dipanggil lewat JavaScript (`fetch`/XHR) tidak ditemukan.
 
 **Jeda** dapat dilanjutkan. **Hentikan** menyimpan hasil parsial tanpa skor. **Batalkan** langsung mengakhiri scan.
+
+### Cek Cepat
+
+`/cek-cepat` terbuka untuk umum tanpa login dan tanpa verifikasi kepemilikan. Hanya halaman depan situs publik di port 80/443 yang dibaca: header, cookie, TLS, pengalihan HTTPS, banner, dan isi halaman. Path dan query dibuang, tidak ada payload yang dikirim, dan alamat privat selalu ditolak. Hasil disimpan 10 menit per situs. Semua mode scan tetap memerlukan verifikasi.
 
 ## Pengaman
 

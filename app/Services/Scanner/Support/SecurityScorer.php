@@ -15,15 +15,35 @@ class SecurityScorer
      */
     public function score(Scan $scan): int
     {
-        $penalty = $scan->findings()
+        return $this->fromPenalties($scan->findings()
             ->whereNotIn('status', [FindingStatus::AcceptedRisk, FindingStatus::Fixed])
             ->get(['id', 'rule_code', 'severity', 'confidence'])
             ->groupBy('rule_code')
-            ->sum(function (Collection $findings): float {
-                $worst = $findings->max(fn (Finding $finding): float => $finding->severity->penalty() * $finding->confidence->weight());
+            ->map(fn (Collection $findings): Collection => $findings->map(
+                fn (Finding $finding): float => $finding->severity->penalty() * $finding->confidence->weight(),
+            )));
+    }
 
-                return $worst * min(1 + 0.1 * ($findings->count() - 1), 2);
-            });
+    /**
+     * Score issues that are not stored as findings.
+     *
+     * @param  list<Issue>  $issues
+     */
+    public function scoreIssues(array $issues): int
+    {
+        return $this->fromPenalties(collect($issues)
+            ->groupBy(fn (Issue $issue): string => $issue->ruleCode)
+            ->map(fn (Collection $group): Collection => $group->map(
+                fn (Issue $issue): float => $issue->rule()->severity->penalty() * ($issue->confidence ?? $issue->rule()->confidence)->weight(),
+            )));
+    }
+
+    /**
+     * @param  Collection<string, Collection<int, float>>  $penaltiesByRule
+     */
+    private function fromPenalties(Collection $penaltiesByRule): int
+    {
+        $penalty = $penaltiesByRule->sum(fn (Collection $penalties): float => $penalties->max() * min(1 + 0.1 * ($penalties->count() - 1), 2));
 
         return (int) max(0, round(100 - $penalty));
     }
