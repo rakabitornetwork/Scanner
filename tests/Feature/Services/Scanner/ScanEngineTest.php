@@ -9,10 +9,13 @@ use App\Enums\ScanStatus;
 use App\Models\Finding;
 use App\Models\Scan;
 use App\Models\Target;
+use App\Services\Scanner\Http\HostResolver;
+use App\Services\Scanner\LabMode;
 use App\Services\Scanner\ScanEngine;
 use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
+use Tests\Fakes\FakeHostResolver;
 use Tests\TestCase;
 
 class ScanEngineTest extends TestCase
@@ -187,6 +190,24 @@ class ScanEngineTest extends TestCase
         $carriedOver = $second->findings()->where('rule_code', 'HDR_XFO_MISSING')->sole();
         $this->assertSame(FindingStatus::AcceptedRisk, $carriedOver->status);
         $this->assertSame('Halaman publik', $carriedOver->status_note);
+    }
+
+    public function test_disabling_lab_mode_ends_a_running_lab_scan_before_the_next_request(): void
+    {
+        $this->app->instance(HostResolver::class, new FakeHostResolver(['shop.example.com' => ['127.0.0.1']]));
+        $labMode = $this->app->make(LabMode::class);
+        $labMode->set(true);
+        Http::fake(function () use ($labMode) {
+            $labMode->set(false);
+
+            return Http::response('<a href="/next">next</a>', 200, ['Content-Type' => 'text/html']);
+        });
+        $scan = $this->scan(ScanMode::Active, Target::factory()->lab()->create(['base_url' => self::BASE.'/']));
+
+        $this->app->make(ScanEngine::class)->runSlice($scan);
+
+        $this->assertSame(ScanStatus::Failed, $scan->refresh()->status);
+        Http::assertSentCount(1);
     }
 
     private function scan(ScanMode $mode, ?Target $target = null): Scan

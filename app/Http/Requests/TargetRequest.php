@@ -5,6 +5,7 @@ namespace App\Http\Requests;
 use App\Exceptions\Scanner\BlockedAddressException;
 use App\Services\Scanner\Http\SsrfGuard;
 use App\Services\Scanner\Http\TargetScope;
+use App\Services\Scanner\LabMode;
 use Closure;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Str;
@@ -30,8 +31,8 @@ class TargetRequest extends FormRequest
                 }
             }],
             'lab_mode' => ['boolean', function (string $attribute, mixed $value, Closure $fail): void {
-                if ($this->boolean('lab_mode') && ! config('scanner.lab_mode')) {
-                    $fail('Profil lab hanya tersedia bila LAB_MODE=true di server.');
+                if ($this->boolean('lab_mode') && ! app(LabMode::class)->isEnabled()) {
+                    $fail('Aktifkan mode lab di halaman Pengaturan lebih dulu.');
                 }
             }],
             'auth_cookie' => ['nullable', 'string', 'max:4000', $singleLine],

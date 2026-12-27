@@ -15,6 +15,7 @@
             'Scan' => ['scans.index', 'scans.*'],
             'Temuan' => ['findings.index', 'findings.*'],
             'Audit log' => ['audit-logs.index', 'audit-logs.*'],
+            'Pengaturan' => ['lab-mode.edit', 'lab-mode.*'],
         ];
     @endphp
 
@@ -57,6 +58,10 @@
                     <div class="flex flex-wrap gap-2">{{ $actions }}</div>
                 @endisset
             </header>
+
+            @if ($isLabModeEnabled)
+                <p class="text-sm text-muted">Mode lab aktif: target lab dapat menjangkau jaringan privat. <a href="{{ route('lab-mode.edit') }}" class="text-accent underline">Ubah</a></p>
+            @endif
 
             <x-flash />
 

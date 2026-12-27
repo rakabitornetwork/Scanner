@@ -141,11 +141,12 @@ class ScanHttpClient
 
     public function pin(string $url): PinnedHost
     {
-        $key = Str::lower(parse_url($url, PHP_URL_SCHEME).'|'.parse_url($url, PHP_URL_HOST).'|'.parse_url($url, PHP_URL_PORT));
+        $isLab = $this->target->isLab();
+        $key = (int) $isLab.'|'.Str::lower(parse_url($url, PHP_URL_SCHEME).'|'.parse_url($url, PHP_URL_HOST).'|'.parse_url($url, PHP_URL_PORT));
         [$pin, $expiresAt] = $this->pins[$key] ?? [null, 0];
 
         if ($pin === null || $expiresAt < time()) {
-            $pin = $this->guard->authorize($url, $this->target->isLab());
+            $pin = $this->guard->authorize($url, $isLab);
             $this->pins[$key] = [$pin, time() + self::PIN_SECONDS];
         }
 

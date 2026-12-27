@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Services\Scanner\LabMode;
 use Database\Factories\TargetFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
@@ -73,11 +74,11 @@ class Target extends Model
     }
 
     /**
-     * Whether private addresses are allowed: needs both the target flag and LAB_MODE.
+     * Whether private addresses are allowed: needs both the target flag and the global switch.
      */
     public function isLab(): bool
     {
-        return $this->lab_mode && config('scanner.lab_mode');
+        return $this->lab_mode && app(LabMode::class)->isEnabled();
     }
 
     public function isOwnershipVerified(): bool

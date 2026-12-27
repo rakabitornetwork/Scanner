@@ -25,7 +25,7 @@ Arahkan document root ke folder `public/`. Di produksi, setel `APP_ENV=productio
 
 | Variabel | Bawaan | Kegunaan |
 | --- | --- | --- |
-| `LAB_MODE` | `false` | Mengizinkan target berprofil lab di loopback dan jaringan privat |
+| `LAB_MODE` | `false` | Nilai awal mode lab, berlaku sampai sakelar di halaman Pengaturan pertama kali dipakai |
 | `ADMIN_EMAIL`, `ADMIN_PASSWORD` | `amon@teslatech.my.id`, acak | Akun awal |
 | `SCANNER_REQUESTS_PER_SECOND` | `5` | Batas laju per host, berlaku lintas worker |
 | `SCANNER_CONCURRENT_SCANS` | `2` | Jumlah scan bersamaan; selalu maksimal satu per host |
@@ -167,7 +167,7 @@ docker run --rm -d --name juice-shop -p 127.0.0.1:3000:3000 bkimminich/juice-sho
 docker run --rm -d --name dvwa -p 127.0.0.1:4280:80 vulnerables/web-dvwa
 ```
 
-Setel `LAB_MODE=true`, tambahkan `http://127.0.0.1:3000/` atau `http://127.0.0.1:4280/` dengan profil lab, lalu jalankan mode Penuh. DVWA memerlukan cookie login, misalnya `PHPSESSID=...; security=low`. Juice Shop adalah SPA, sehingga crawler tanpa JavaScript hanya menemukan sebagian endpoint-nya. Matikan `LAB_MODE` setelah selesai.
+Aktifkan mode lab di halaman **Pengaturan** (meminta kata sandi, langsung berlaku tanpa memulai ulang worker), tambahkan `http://127.0.0.1:3000/` atau `http://127.0.0.1:4280/` dengan profil lab, lalu jalankan mode Penuh. DVWA memerlukan cookie login, misalnya `PHPSESSID=...; security=low`. Juice Shop adalah SPA, sehingga crawler tanpa JavaScript hanya menemukan sebagian endpoint-nya. Nonaktifkan mode lab setelah selesai.
 
 ## Pengembangan
 

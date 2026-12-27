@@ -10,7 +10,7 @@
         <x-field name="scope_regex" label="Pola scope (opsional)" hint="Ekspresi reguler yang harus cocok dengan URL lengkap, misalnya /app/ untuk membatasi ke satu bagian situs.">
             <input id="scope_regex" name="scope_regex" value="{{ old('scope_regex', $target->scope_regex) }}" class="input font-mono" maxlength="500">
         </x-field>
-        @if (config('scanner.lab_mode') || $target->lab_mode)
+        @if ($isLabModeEnabled || $target->lab_mode)
             <div>
                 <label class="flex items-start gap-2 text-sm">
                     <input type="checkbox" name="lab_mode" value="1" class="mt-1" @checked(old('lab_mode', $target->lab_mode))>
@@ -20,6 +20,8 @@
                     <p class="mt-1 text-sm text-high" role="alert">{{ $message }}</p>
                 @enderror
             </div>
+        @else
+            <p class="text-sm text-muted">Memindai aplikasi di server ini atau jaringan privat? <a href="{{ route('lab-mode.edit') }}" class="text-accent underline">Aktifkan mode lab</a> lebih dulu.</p>
         @endif
     </div>
 </x-panel>

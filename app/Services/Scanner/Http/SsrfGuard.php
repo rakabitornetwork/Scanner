@@ -93,7 +93,7 @@ class SsrfGuard
         $isPrivate = IpUtils::checkIp($ip, self::PRIVATE);
 
         if ($isPrivate && ! $lab) {
-            throw new BlockedAddressException("Alamat {$address} ({$host}) adalah loopback/privat. Aktifkan profil lab dan LAB_MODE untuk target lokal.");
+            throw new BlockedAddressException("Alamat {$address} ({$host}) adalah loopback/privat. Untuk target lokal, aktifkan mode lab di halaman Pengaturan, lalu centang Profil lab pada target.");
         }
 
         if (! $isPrivate && $lab) {

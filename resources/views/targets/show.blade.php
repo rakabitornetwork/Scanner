@@ -12,7 +12,7 @@
     @if (! $target->isAuthorizedForScanning())
         <x-panel title="Buktikan kepemilikan">
             @if ($target->lab_mode)
-                <p class="text-sm">Target ini memakai profil lab, tetapi LAB_MODE di server tidak aktif. Aktifkan LAB_MODE=true, atau lepaskan profil lab dan verifikasi kepemilikan.</p>
+                <p class="text-sm">Target ini memakai profil lab, tetapi mode lab sedang nonaktif. <a href="{{ route('lab-mode.edit') }}" class="text-accent underline">Aktifkan di Pengaturan</a>, atau lepaskan profil lab dan verifikasi kepemilikan.</p>
             @else
                 <div class="flex flex-col gap-5 text-sm">
                     <p>Scan baru dapat dimulai setelah Anda memasang salah satu bukti berikut.</p>

@@ -9,7 +9,8 @@ return [
     |
     | When enabled, targets explicitly flagged as lab targets may resolve to
     | loopback and private addresses, and skip ownership verification. Lab
-    | targets that resolve to public addresses are always refused.
+    | targets that resolve to public addresses are always refused. This is only
+    | the initial value: the switch on the settings page takes precedence.
     |
     */
 

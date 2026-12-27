@@ -6,6 +6,7 @@ use App\Http\Controllers\Auth\SessionController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\FindingController;
 use App\Http\Controllers\FindingRetestController;
+use App\Http\Controllers\LabModeController;
 use App\Http\Controllers\ScanController;
 use App\Http\Controllers\ScanReportController;
 use App\Http\Controllers\ScanStateController;
@@ -32,6 +33,8 @@ Route::middleware('auth')->group(function () {
         Route::resource('findings', FindingController::class)->only(['index', 'show', 'update']);
         Route::get('/audit-logs', [AuditLogController::class, 'index'])->name('audit-logs.index');
 
+        Route::get('/settings/lab-mode', [LabModeController::class, 'edit'])->name('lab-mode.edit');
+
         Route::get('/scans/{scan}/state', [ScanStateController::class, 'show'])->name('scans.state.show');
         Route::put('/scans/{scan}/state', [ScanStateController::class, 'update'])->name('scans.state.update');
         Route::get('/scans/{scan}/report', [ScanReportController::class, 'html'])->name('scans.report');
@@ -39,6 +42,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/scans/{scan}/report.csv', [ScanReportController::class, 'csv'])->name('scans.report.csv');
 
         Route::middleware('throttle:scanner-actions')->group(function () {
+            Route::put('/settings/lab-mode', [LabModeController::class, 'update'])->name('lab-mode.update');
             Route::post('/targets/{target}/verification', [TargetVerificationController::class, 'store'])->name('targets.verification.store');
             Route::post('/targets/{target}/scans', [ScanController::class, 'store'])->name('targets.scans.store');
             Route::post('/findings/{finding}/retest', [FindingRetestController::class, 'store'])->name('findings.retest.store');

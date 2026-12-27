@@ -27,7 +27,7 @@ class TargetControllerTest extends TestCase
             'host header' => [['auth_headers' => 'Host: internal'], 'auth_headers', 'tidak diizinkan'],
             'cookie with line break' => [['auth_cookie' => "a=b\r\nX: y"], 'auth_cookie', 'tidak valid'],
             'scheme' => [['base_url' => 'ftp://app.example.com/'], 'base_url', 'http atau https'],
-            'lab profile without LAB_MODE' => [['lab_mode' => '1'], 'lab_mode', 'LAB_MODE=true'],
+            'lab profile while lab mode is off' => [['lab_mode' => '1'], 'lab_mode', 'halaman Pengaturan'],
         ];
     }
 
