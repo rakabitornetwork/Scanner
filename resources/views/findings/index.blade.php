@@ -1,7 +1,7 @@
 <x-layout title="Temuan">
     <x-slot:subtitle>Kondisi terakhir setiap masalah di semua target.</x-slot:subtitle>
-    <form method="GET" class="grid items-end gap-3 sm:grid-cols-2 lg:grid-cols-6" x-data>
-        <div class="lg:col-span-2">
+    <form method="GET" class="grid grid-cols-2 items-end gap-3 lg:grid-cols-6" x-data>
+        <div class="col-span-2">
             <x-field name="q" label="Cari">
                 <input id="q" name="q" type="search" value="{{ $filters['q'] ?? '' }}" class="input" placeholder="Judul, kode aturan, parameter, CWE">
             </x-field>

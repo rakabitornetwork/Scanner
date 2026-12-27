@@ -34,7 +34,7 @@
                     </div>
                     <form method="POST" action="{{ route('targets.verification.store', $target) }}">
                         @csrf
-                        <button class="btn-primary">Periksa sekarang</button>
+                        <button class="btn-primary max-sm:w-full">Periksa sekarang</button>
                     </form>
                 </div>
             @endif
@@ -60,7 +60,7 @@
                     @endforeach
                 </fieldset>
                 <p class="text-sm" x-show="mode !== 'passive'" x-cloak>Mode ini mengirim nilai uji ke aplikasi dan dapat memicu alarm WAF. Jadwalkan di luar jam sibuk dan beri tahu tim operasi.</p>
-                <div class="max-w-xs">
+                <div class="sm:max-w-xs">
                     <x-field name="scheduled_at" label="Jadwalkan (opsional)" :hint="'Zona waktu '.config('app.timezone').'. Kosongkan untuk mulai sekarang.'">
                         <input id="scheduled_at" name="scheduled_at" type="datetime-local" value="{{ old('scheduled_at') }}" class="input">
                     </x-field>
@@ -74,7 +74,7 @@
                         <p class="mt-2 text-sm text-high" role="alert">{{ $message }}</p>
                     @enderror
                 </div>
-                <div><button class="btn-primary">Mulai scan</button></div>
+                <div><button class="btn-primary max-sm:w-full">Mulai scan</button></div>
             </form>
         </x-panel>
     @endif

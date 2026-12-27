@@ -11,18 +11,18 @@
         <x-notice tone="critical" role="status">{{ $result['url'] }}: {{ $result['error'] }}</x-notice>
     @elseif ($result !== null)
         <section class="rounded-xl border border-line bg-panel" aria-labelledby="result-heading">
-            <div class="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 border-b border-line px-5 py-4">
+            <div class="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 border-b border-line px-4 py-3">
                 <h2 id="result-heading" class="min-w-0 font-semibold break-all">{{ $result['checked_url'] }}</h2>
                 <p class="text-sm text-muted tabular-nums">{{ Illuminate\Support\Carbon::parse($result['checked_at'])->format('d/m/Y H:i') }}</p>
             </div>
-            <div class="grid items-center gap-8 p-5 sm:grid-cols-2 sm:p-8">
+            <div class="grid items-center gap-8 p-4 sm:grid-cols-2 sm:p-8">
                 <div>
                     <h3 class="mb-4 text-center text-sm text-muted">Skor Cek Cepat</h3>
                     <x-score-gauge :value="$result['score']" empty-label="Tidak dinilai" />
                 </div>
                 <x-score-scale :value="$result['score']" />
             </div>
-            <p class="border-t border-line px-5 py-4 text-sm text-muted">Skor ini hanya menilai halaman depan dan tidak sebanding dengan skor scan lengkap. Celah seperti SQL injection dan XSS tidak diuji, jadi hasil bersih bukan jaminan situs aman.</p>
+            <p class="border-t border-line px-4 py-4 text-sm text-muted">Skor ini hanya menilai halaman depan dan tidak sebanding dengan skor scan lengkap. Celah seperti SQL injection dan XSS tidak diuji, jadi hasil bersih bukan jaminan situs aman.</p>
         </section>
 
         @if ($result['notice'] !== null)
@@ -32,9 +32,9 @@
         <x-panel title="Temuan ({{ count($result['findings']) }})" flush>
             @forelse ($result['findings'] as $finding)
                 <details class="group border-b border-line last:border-b-0">
-                    <summary class="grid cursor-pointer grid-cols-[5.5rem_minmax(0,1fr)_auto] items-center gap-3 px-4 py-3.5 text-sm hover:bg-raised">
+                    <summary class="grid cursor-pointer grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1.5 sm:grid-cols-[5.5rem_minmax(0,1fr)_auto] px-4 py-3.5 text-sm hover:bg-raised">
                         <x-severity :level="App\Enums\Severity::from($finding['severity'])" />
-                        <span class="font-medium">{{ $finding['title'] }}</span>
+                        <span class="font-medium max-sm:order-last max-sm:col-span-2">{{ $finding['title'] }}</span>
                         <span class="text-muted group-open:hidden">Cara memperbaiki</span>
                         <span class="hidden text-muted group-open:inline">Tutup</span>
                     </summary>

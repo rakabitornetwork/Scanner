@@ -1,5 +1,5 @@
 <x-guest-layout title="Masuk">
-    <form method="POST" action="{{ route('login.store') }}" class="flex flex-col gap-4 rounded-xl border border-line bg-panel p-5">
+    <form method="POST" action="{{ route('login.store') }}" class="flex flex-col gap-4 rounded-xl border border-line bg-panel p-4 sm:p-5">
         @csrf
         <x-field name="email" label="Email">
             <input id="email" name="email" type="email" value="{{ old('email') }}" class="input" autocomplete="username" required autofocus>

@@ -17,12 +17,12 @@
                 <input type="hidden" name="enabled" value="{{ $isEnabled ? '0' : '1' }}">
                 @if ($isEnabled)
                     <p class="text-muted">Setelah dinonaktifkan, scan lab yang sedang berjalan akan gagal pada request berikutnya.</p>
-                    <div><button class="btn">Nonaktifkan mode lab</button></div>
+                    <div><button class="btn max-sm:w-full">Nonaktifkan mode lab</button></div>
                 @else
                     <x-field name="current_password" label="Kata sandi Anda" hint="Diperlukan karena pengaturan ini melonggarkan pengaman jaringan.">
                         <input id="current_password" name="current_password" type="password" class="input" autocomplete="current-password" required>
                     </x-field>
-                    <div><button class="btn-primary">Aktifkan mode lab</button></div>
+                    <div><button class="btn-primary max-sm:w-full">Aktifkan mode lab</button></div>
                 @endif
             </form>
         </div>

@@ -13,7 +13,7 @@
                     @class(["grade-{$band->value} stroke-(--grade)", 'opacity-30' => $band !== $grade]) />
             @endforeach
             @if ($grade !== null)
-                <circle cx="{{ round(100 + 86 * cos($angle), 2) }}" cy="{{ round(100 - 86 * sin($angle), 2) }}" r="5" class="fill-ink stroke-panel" stroke-width="3" />
+                <circle cx="{{ round(100 + 86 * cos($angle), 2) }}" cy="{{ round(100 - 86 * sin($angle), 2) }}" r="4" class="fill-ink stroke-panel" stroke-width="2.5" />
             @endif
         </svg>
         <p class="absolute inset-x-0 bottom-0 leading-none tabular-nums">

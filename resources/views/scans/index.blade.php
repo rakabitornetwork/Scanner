@@ -1,5 +1,5 @@
 <x-layout title="Scan">
-    <form method="GET" class="flex flex-wrap items-end gap-3" x-data @change="$el.submit()">
+    <form method="GET" class="grid grid-cols-2 items-end gap-3 sm:flex sm:flex-wrap" x-data @change="$el.submit()">
         <x-field name="status" label="Status">
             <select id="status" name="status" class="input">
                 <option value="">Semua status</option>
