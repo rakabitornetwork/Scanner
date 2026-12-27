@@ -4,18 +4,17 @@ Pemindai celah keamanan aplikasi web dengan dashboard gelap, dibangun dengan Lar
 
 > Pindai hanya aplikasi yang Anda miliki atau yang izin pengujiannya Anda pegang secara tertulis.
 
-## Pemasangan
+## Pemasangan dan pembaruan
 
-Kebutuhan: PHP 8.4 dengan ekstensi `curl`, `dom`, `intl`, `mbstring`, `openssl`, `pcntl`, `pdo_sqlite`, `sockets`, serta Composer.
+Kebutuhan: PHP 8.4 dengan ekstensi `curl`, `dom`, `intl`, `mbstring`, `openssl`, `pcntl`, `pdo_sqlite`, `sockets`, serta Composer. Jalankan sebagai pemilik folder aplikasi:
 
 ```sh
-composer install --no-dev --optimize-autoloader
-cp .env.example .env
-php artisan key:generate
-touch database/database.sqlite
-php artisan migrate --seed --force
-php artisan config:cache && php artisan route:cache && php artisan view:cache
+./deploy.sh                        # pertama kali: membuat .env, lalu berhenti agar Anda dapat mengisinya
+./deploy.sh                        # memasang aplikasi
+sudo ./deploy.sh --install-worker  # memasang worker sebagai layanan systemd
 ```
+
+Untuk pembaruan, jalankan `./deploy.sh --pull`. Skrip mengaktifkan mode pemeliharaan, mencadangkan database ke `storage/app/backups/` (tujuh terakhir disimpan), menjalankan migrasi, lalu memulai ulang worker. Bila migrasi gagal, aplikasi tetap dalam mode pemeliharaan dan lokasi cadangannya ditampilkan.
 
 Seeder membuat akun `ADMIN_EMAIL`. Bila `ADMIN_PASSWORD` kosong, kata sandi acak ditampilkan sekali di terminal. Kata sandi awal wajib diganti saat login pertama.
 
@@ -83,6 +82,7 @@ app/
     ├── Passive/              PassiveScanner, analyzer, inspeksi TLS
     ├── Active/               ActiveScanner, probe, headless browser
     └── Support/              RuleCatalog, sanitasi bukti, deduplikasi, skor, diff
+deploy.sh                     Pemasangan, pembaruan, dan worker systemd
 config/scanner.php            Batas dan pengaturan
 resources/remediation/        Kamus perbaikan (Markdown) per jenis temuan
 ```
@@ -95,49 +95,12 @@ Scan hanya berjalan bila worker aktif. Contoh di bawah memakai `/home/scanner/pu
 
 ### systemd
 
-`/etc/systemd/system/webvulnscanner@.service`
-
-```ini
-[Unit]
-Description=Web Vulnerability Scanner worker %i
-After=network-online.target
-Wants=network-online.target
-
-[Service]
-User=scanner
-Group=scanner.test
-WorkingDirectory=/home/scanner/public_html
-ExecStart=/usr/bin/php artisan queue:work --queue=default --sleep=3 --timeout=300 --max-time=3600 --memory=256
-Restart=always
-RestartSec=5
-TimeoutStopSec=310
-KillSignal=SIGTERM
-UMask=0007
-NoNewPrivileges=true
-PrivateTmp=true
-ProtectSystem=full
-
-[Install]
-WantedBy=multi-user.target
-```
-
 ```sh
-sudo systemctl daemon-reload
-sudo systemctl enable --now webvulnscanner@1 webvulnscanner@2
-journalctl -u 'webvulnscanner@*' -f
+sudo ./deploy.sh --install-worker
+journalctl -u 'webvulnscanner*' -f
 ```
 
-Dua worker sesuai dengan `SCANNER_CONCURRENT_SCANS=2`. Setelah memperbarui kode, jalankan `php artisan queue:restart`.
-
-### Worker headless untuk DOM XSS (opsional)
-
-Worker di atas sudah memakai Chrome untuk menemukan halaman. Worker ini hanya diperlukan untuk verifikasi DOM XSS setelah scan Aktif atau Penuh.
-
-Setel `SCANNER_HEADLESS_BINARY=/usr/bin/google-chrome`, lalu salin unit di atas menjadi `webvulnscanner-headless.service` dengan perintah berikut. Jangan jalankan sebagai root.
-
-```ini
-ExecStart=/usr/bin/php artisan queue:work --queue=headless --sleep=5 --timeout=330 --max-time=3600
-```
+Perintah ini memasang `webvulnscanner@.service` dengan worker sebanyak `SCANNER_CONCURRENT_SCANS`. Bila `SCANNER_HEADLESS_BINARY` disetel, `webvulnscanner-headless.service` ikut dipasang untuk verifikasi DOM XSS setelah scan Aktif atau Penuh. Jalankan lagi setelah mengubah salah satu nilai itu. Untuk melihat isi unit tanpa memasangnya, pakai `./deploy.sh --print-worker`.
 
 ### Supervisor
 
@@ -162,6 +125,8 @@ stdout_logfile=/home/scanner/public_html/storage/logs/worker.log
 ```sh
 sudo supervisorctl reread && sudo supervisorctl update
 ```
+
+Untuk verifikasi DOM XSS, tambahkan program kedua dengan `--queue=headless --timeout=330` dan `stopwaitsecs=340`.
 
 `--timeout` harus lebih kecil dari `retry_after` di `config/queue.php` (360 detik).
 
