@@ -68,7 +68,7 @@ class QuickCheckControllerTest extends TestCase
             ->assertOk()
             ->assertSee('Temuan (1)')
             ->assertSee('Versi perangkat lunak server terekspos')
-            ->assertSeeInOrder(['Skor Cek Cepat', '97', '/100']);
+            ->assertSeeInOrder(['Skor Cek Cepat', '97', '/100', 'Sangat baik']);
         $this->assertDatabaseHas('audit_logs', ['action' => 'quick_check.run', 'user_email' => null, 'ip_address' => '127.0.0.1']);
         $this->assertSame(0, Target::count() + Scan::count());
     }

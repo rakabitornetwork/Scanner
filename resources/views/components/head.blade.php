@@ -4,20 +4,25 @@
 <title>{{ $title }} · {{ config('app.name') }}</title>
 <script src="https://cdn.jsdelivr.net/npm/@@tailwindcss/browser@4.3.5/dist/index.global.js" integrity="sha384-t+qLIxS5zM/KF99/doWY+dxTsavdvgayaZt8A9ntLsUjEkiXzYl5M3Ij8zVFPL9j" crossorigin="anonymous"></script>
 <style type="text/tailwindcss">
-    @theme {
-        --color-canvas: #111214;
-        --color-panel: #191a1d;
-        --color-raised: #222327;
-        --color-line: #2e2f35;
-        --color-ink: #efefef;
-        --color-muted: #a3a3ab;
-        --color-accent: #338ced;
-        --color-good: #0aac23;
-        --color-critical: #dc3c3d;
-        --color-high: #f18a59;
-        --color-medium: #fbb315;
-        --color-low: #338ced;
-        --color-info: #8b8b94;
+    /* Bright colours are reserved for meaning: score grades and severities. */
+    @theme static {
+        --color-canvas: #0b1213;
+        --color-panel: #111b1c;
+        --color-raised: #192627;
+        --color-line: #263637;
+        --color-ink: #f1f0e8;
+        --color-muted: #9aaba9;
+        --color-accent: #b4d3e6;
+        --color-critical: #ea4e56;
+        --color-high: #f28a55;
+        --color-medium: #f2bb46;
+        --color-low: #69a6ee;
+        --color-info: #87979a;
+        --color-grade-excellent: #35d08f;
+        --color-grade-good: #a9d95f;
+        --color-grade-fair: #f5c044;
+        --color-grade-poor: #f5874f;
+        --color-grade-bad: #f0525b;
     }
 
     @layer base {
@@ -30,7 +35,14 @@
         .severity-critical { --bar: var(--color-critical); }
         .severity-high { --bar: var(--color-high); }
         .severity-medium { --bar: var(--color-medium); }
+        .severity-low { --bar: var(--color-low); }
         .severity-info { --bar: var(--color-info); }
+        .grade-excellent { --grade: var(--color-grade-excellent); }
+        .grade-good { --grade: var(--color-grade-good); }
+        .grade-fair { --grade: var(--color-grade-fair); }
+        .grade-poor { --grade: var(--color-grade-poor); }
+        .grade-bad { --grade: var(--color-grade-bad); }
+        .grade-none { --grade: var(--color-muted); }
         .progress-track { border-radius: 4px; background: var(--color-raised); }
         :focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
     }
@@ -44,7 +56,7 @@
     }
 
     @utility btn-primary {
-        @apply inline-flex items-center justify-center rounded-md bg-[#2370cd] px-3 py-2 text-sm font-medium text-white hover:bg-accent;
+        @apply inline-flex items-center justify-center rounded-md bg-ink px-3 py-2 text-sm font-semibold text-canvas hover:bg-white;
     }
 
     @utility btn-danger {

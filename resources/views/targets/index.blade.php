@@ -14,7 +14,7 @@
                         <th class="th">Izin</th>
                         <th class="th text-right">Jumlah scan</th>
                         <th class="th">Scan terakhir</th>
-                        <th class="th text-right">Skor</th>
+                        <th class="th">Skor</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-line">
@@ -33,7 +33,7 @@
                                     <span class="text-muted">Belum pernah</span>
                                 @endif
                             </td>
-                            <td class="td text-right"><x-score :value="$target->latestScan?->security_score" /></td>
+                            <td class="td"><x-score :value="$target->latestScan?->security_score" /></td>
                         </tr>
                     @endforeach
                 </tbody>

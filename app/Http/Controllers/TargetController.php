@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Enums\ScanStatus;
+use App\Enums\ScoreGrade;
 use App\Http\Requests\TargetRequest;
 use App\Models\Scan;
 use App\Models\Target;
@@ -45,6 +46,8 @@ class TargetController extends Controller
             'scoreHistory' => $scoredScans->map(fn (Scan $scan): array => [
                 'label' => "#{$scan->id} · {$scan->mode->label()} · ".$scan->created_at->format('d/m/y'),
                 'value' => $scan->security_score,
+                'grade' => ScoreGrade::fromScore($scan->security_score)->value,
+                'gradeLabel' => ScoreGrade::fromScore($scan->security_score)->label(),
             ]),
             'dnsName' => TargetVerifier::dnsRecordName($target),
             'fileUrl' => TargetVerifier::fileUrl($target),

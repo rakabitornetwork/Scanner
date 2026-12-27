@@ -14,6 +14,8 @@
         code { font-size: .9em; } .muted { color: #666; } .break { overflow-wrap: anywhere; }
         article { border-top: 2px solid #191919; padding-top: 1rem; margin-top: 2rem; } button { padding: .5rem 1rem; }
         .severity { display: inline-block; border: 1px solid #191919; border-radius: 3px; padding: 0 .4rem; font-weight: 600; }
+        .grade { display: inline-block; border: 1px solid; border-radius: 99px; padding: 0 .7rem; }
+        .excellent { color: #0b6b43; } .good { color: #4d6b0c; } .fair { color: #855800; } .poor { color: #a8400c; } .bad { color: #b0151f; }
         @media print { body { padding: 0; max-width: none; } .no-print { display: none; } h2, h3 { break-after: avoid; } pre { break-inside: avoid; } @page { margin: 16mm; } }
     </style>
 </head>
@@ -24,7 +26,7 @@
     <table>
         <tr><th>Scan</th><td>#{{ $scan->id }}, mode {{ $scan->mode->label() }}, status {{ $scan->status->label() }}</td></tr>
         <tr><th>Waktu</th><td>{{ $scan->started_at?->format('d/m/Y H:i') ?? '–' }} sampai {{ $scan->finished_at?->format('d/m/Y H:i') ?? '–' }} ({{ config('app.timezone') }})</td></tr>
-        <tr><th>Skor keamanan</th><td>{{ $scan->security_score ?? 'Belum ada' }}{{ $scan->security_score === null ? '' : ' dari 100' }}</td></tr>
+        <tr><th>Skor keamanan</th><td>@if ($scan->security_score === null) Belum ada @else @php $grade = App\Enums\ScoreGrade::fromScore($scan->security_score); @endphp<strong class="grade {{ $grade->value }}">{{ $scan->security_score }} dari 100 · {{ $grade->label() }}</strong> @endif</td></tr>
         <tr><th>Izin</th><td>Dinyatakan oleh {{ $scan->consent_by }} pada {{ $scan->consent_at->format('d/m/Y H:i') }}</td></tr>
         @if ($scan->notice)
             <tr><th>Catatan</th><td class="break">{{ $scan->notice }}</td></tr>
