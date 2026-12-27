@@ -53,10 +53,6 @@
 
     <footer class="flex flex-wrap items-start justify-between gap-x-10 gap-y-3 border-t border-line pt-5">
         <p class="max-w-xl text-xs text-muted">Alamat situs dan alamat IP Anda dicatat untuk mencegah penyalahgunaan. Hasil disimpan sementara dan dapat dilihat siapa pun yang memeriksa situs yang sama.</p>
-        @auth
-            <a href="{{ route('dashboard') }}" class="text-sm text-accent underline">Kembali ke dashboard</a>
-        @else
-            <a href="{{ route('login') }}" class="text-sm text-accent underline">Masuk untuk scan lengkap</a>
-        @endauth
+        <a href="{{ route('login') }}" class="text-sm text-accent underline">Masuk untuk scan lengkap</a>
     </footer>
 </x-guest-layout>

@@ -57,7 +57,7 @@ Halaman yang dibangun dengan JavaScript (Inertia, React, Vue, dan sejenisnya) di
 
 ### Cek Cepat
 
-`/cek-cepat` terbuka untuk umum tanpa login dan tanpa verifikasi kepemilikan. Hanya halaman depan situs publik di port 80/443 yang dibaca: header, cookie, TLS, pengalihan HTTPS, banner, dan isi halaman. Path dan query dibuang, tidak ada payload yang dikirim, dan alamat privat selalu ditolak. Hasil disimpan 10 menit per situs. Semua mode scan tetap memerlukan verifikasi.
+`/cek-cepat` terbuka untuk umum tanpa login dan tanpa verifikasi kepemilikan. Akun yang sedang login diarahkan ke dashboard. Hanya halaman depan situs publik di port 80/443 yang dibaca: header, cookie, TLS, pengalihan HTTPS, banner, dan isi halaman. Path dan query dibuang, tidak ada payload yang dikirim, dan alamat privat selalu ditolak. Hasil disimpan 10 menit per situs. Semua mode scan tetap memerlukan verifikasi.
 
 ## Pengaman
 
