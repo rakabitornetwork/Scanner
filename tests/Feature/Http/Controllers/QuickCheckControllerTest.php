@@ -273,6 +273,18 @@ class QuickCheckControllerTest extends TestCase
         $this->get(route('login'))->assertOk()->assertDontSee('Cek Cepat');
     }
 
+    public function test_signed_in_users_are_sent_to_the_dashboard_and_see_no_link(): void
+    {
+        Http::fake();
+        $this->actingAs(User::factory()->create());
+
+        $this->get(route('quick-check.create'))->assertRedirect(route('dashboard'));
+        $this->post(route('quick-check.store'), ['url' => 'example.com'])->assertRedirect(route('dashboard'));
+        $this->get(route('dashboard'))->assertOk()->assertDontSee('Cek Cepat');
+
+        Http::assertNothingSent();
+    }
+
     public function test_full_scans_still_require_verified_ownership(): void
     {
         $target = Target::factory()->create(['base_url' => 'https://example.com/', 'verified_at' => null]);

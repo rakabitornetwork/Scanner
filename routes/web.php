@@ -17,7 +17,7 @@ use App\Http\Middleware\EnsurePasswordIsChanged;
 use App\Http\Middleware\EnsureQuickCheckIsEnabled;
 use Illuminate\Support\Facades\Route;
 
-Route::middleware(EnsureQuickCheckIsEnabled::class)->group(function () {
+Route::middleware([EnsureQuickCheckIsEnabled::class, 'guest'])->group(function () {
     Route::get('/cek-cepat', [QuickCheckController::class, 'create'])->name('quick-check.create');
     Route::post('/cek-cepat', [QuickCheckController::class, 'store'])->middleware('throttle:quick-check')->name('quick-check.store');
 });

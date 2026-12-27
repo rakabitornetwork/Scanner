@@ -36,9 +36,6 @@
                             'text-muted hover:text-ink' => ! request()->routeIs($pattern),
                         ]) @if (request()->routeIs($pattern)) aria-current="page" @endif>{{ $label }}</a>
                     @endforeach
-                    @if (config('scanner.quick_check.enabled'))
-                        <a href="{{ route('quick-check.create') }}" class="rounded-md px-3 py-3 text-sm text-muted hover:text-ink lg:py-2">Cek Cepat</a>
-                    @endif
                 </nav>
                 <div class="flex flex-col gap-2 border-t border-line px-6 py-4 text-sm lg:px-5">
                     <p class="truncate text-muted" title="{{ auth()->user()->email }}">{{ auth()->user()->email }}</p>
