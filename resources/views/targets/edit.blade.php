@@ -4,7 +4,7 @@
         @method('PUT')
         @include('targets.form', ['target' => $target])
         <div class="flex gap-2">
-            <button class="btn-primary">Simpan perubahan</button>
+            <button class="btn-primary max-sm:flex-1">Simpan perubahan</button>
             <a href="{{ route('targets.show', $target) }}" class="btn">Batal</a>
         </div>
     </form>
@@ -14,7 +14,7 @@
             @csrf
             @method('DELETE')
             <p class="text-sm text-muted">Semua scan, endpoint, dan temuan target ini ikut terhapus. Audit log tetap disimpan.</p>
-            <button class="btn-danger">Hapus target</button>
+            <button class="btn-danger max-sm:w-full">Hapus target</button>
         </form>
     </x-panel>
 </x-layout>

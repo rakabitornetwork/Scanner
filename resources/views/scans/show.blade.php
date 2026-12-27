@@ -22,7 +22,7 @@
         <x-notice>{{ $scan->notice }}</x-notice>
     @endif
 
-    <div class="grid items-center gap-8 rounded-xl border border-line bg-panel p-5 md:grid-cols-[15rem_minmax(0,1fr)] md:p-8" x-data="scanProgress({{ Js::from([
+    <div class="grid items-center gap-8 rounded-xl border border-line bg-panel p-4 md:grid-cols-[15rem_minmax(0,1fr)] md:p-8" x-data="scanProgress({{ Js::from([
         'url' => route('scans.state.show', $scan),
         'status' => $scan->status->value,
         'phase' => $scan->phase->label(),
@@ -52,9 +52,9 @@
         </div>
     </div>
 
-    <nav class="flex gap-1 border-b border-line text-sm" aria-label="Bagian scan">
+    <nav class="flex border-b md:gap-1 border-line text-sm" aria-label="Bagian scan">
         @foreach (['findings' => 'Temuan ('.$severityCounts->sum().')', 'endpoints' => 'Endpoint', 'diff' => 'Perbandingan'] as $key => $label)
-            <a href="{{ route('scans.show', ['scan' => $scan, 'tab' => $key]) }}" @class(['-mb-px border-b-2 px-4 py-2', 'border-accent font-medium' => $tab === $key, 'border-transparent text-muted hover:text-ink' => $tab !== $key]) @if ($tab === $key) aria-current="page" @endif>{{ $label }}</a>
+            <a href="{{ route('scans.show', ['scan' => $scan, 'tab' => $key]) }}" @class(['-mb-px border-b-2 px-3 py-3 whitespace-nowrap md:px-4 md:py-2', 'border-accent font-medium' => $tab === $key, 'border-transparent text-muted hover:text-ink' => $tab !== $key]) @if ($tab === $key) aria-current="page" @endif>{{ $label }}</a>
         @endforeach
     </nav>
 
@@ -80,19 +80,19 @@
             @if ($endpoints->isEmpty())
                 <x-empty>Belum ada endpoint yang ditemukan.</x-empty>
             @else
-                <table class="w-full min-w-[44rem] text-sm">
+                <table class="table-stack w-full min-w-[44rem] text-sm">
                     <thead class="border-b border-line">
                         <tr><th class="th">Metode</th><th class="th">URL</th><th class="th">Parameter</th><th class="th">Status</th><th class="th">Teknologi</th><th class="th text-right">Temuan</th></tr>
                     </thead>
                     <tbody class="divide-y divide-line">
                         @foreach ($endpoints as $endpoint)
                             <tr>
-                                <td class="td font-mono text-xs">{{ $endpoint->method }}</td>
-                                <td class="td max-w-md text-xs break-all">{{ $endpoint->display_url }}</td>
-                                <td class="td font-mono text-xs break-all">{{ implode(', ', array_keys($endpoint->params ?? [])) ?: '–' }}</td>
-                                <td class="td tabular-nums">{{ $endpoint->status_code ?? 'Tidak diminta' }}</td>
-                                <td class="td text-xs">{{ $endpoint->tech_fingerprint ?? '–' }}</td>
-                                <td class="td text-right tabular-nums">{{ $endpoint->findings_count }}</td>
+                                <td class="td stack-aside font-mono text-xs">{{ $endpoint->method }}</td>
+                                <td class="td stack-lead max-w-md text-xs break-all">{{ $endpoint->display_url }}</td>
+                                <td class="td font-mono text-xs break-all" data-label="Parameter">{{ implode(', ', array_keys($endpoint->params ?? [])) ?: '–' }}</td>
+                                <td class="td tabular-nums" data-label="Status">{{ $endpoint->status_code ?? 'Tidak diminta' }}</td>
+                                <td class="td text-xs" data-label="Teknologi">{{ $endpoint->tech_fingerprint ?? '–' }}</td>
+                                <td class="td text-right tabular-nums" data-label="Temuan">{{ $endpoint->findings_count }}</td>
                             </tr>
                         @endforeach
                     </tbody>

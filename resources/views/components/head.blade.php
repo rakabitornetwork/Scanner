@@ -48,19 +48,19 @@
     }
 
     @utility input {
-        @apply w-full rounded-md border border-line bg-canvas px-3 py-2 text-sm text-ink placeholder:text-muted/70;
+        @apply min-h-11 w-full rounded-md border border-line bg-canvas px-3 py-2 text-base text-ink md:min-h-0 md:text-sm placeholder:text-muted/70;
     }
 
     @utility btn {
-        @apply inline-flex items-center justify-center rounded-md border border-line bg-raised px-3 py-2 text-sm font-medium text-ink hover:border-muted disabled:opacity-50;
+        @apply inline-flex min-h-11 items-center justify-center md:min-h-0 rounded-md border border-line bg-raised px-3 py-2 text-sm font-medium text-ink hover:border-muted disabled:opacity-50;
     }
 
     @utility btn-primary {
-        @apply inline-flex items-center justify-center rounded-md bg-ink px-3 py-2 text-sm font-semibold text-canvas hover:bg-white;
+        @apply inline-flex min-h-11 items-center justify-center md:min-h-0 rounded-md bg-ink px-3 py-2 text-sm font-semibold text-canvas hover:bg-white;
     }
 
     @utility btn-danger {
-        @apply inline-flex items-center justify-center rounded-md border border-critical/60 px-3 py-2 text-sm font-medium text-ink hover:bg-critical/20;
+        @apply inline-flex min-h-11 items-center justify-center md:min-h-0 rounded-md border border-critical/60 px-3 py-2 text-sm font-medium text-ink hover:bg-critical/20;
     }
 
     @utility th {
@@ -82,5 +82,28 @@
         & code { @apply rounded bg-canvas px-1 py-0.5 font-mono text-xs; }
         & pre { @apply my-3 overflow-x-auto rounded-md border border-line bg-canvas p-3; }
         & pre code { @apply bg-transparent p-0; }
+        @variant max-md { & pre { @apply break-words whitespace-pre-wrap; } }
+    }
+
+    /*
+     * Tables become a list of cards on phones, so no column hides behind a sideways scroll.
+     * Kept outside the cascade layers, because it has to win over the utilities on the cells.
+     */
+    @media (width < 48rem) {
+        .table-stack { display: block; min-width: 0; }
+        .table-stack thead { display: none; }
+        .table-stack tbody { display: block; }
+        .table-stack tr { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 0.375rem 1rem; padding: 0.875rem 1rem; }
+        .table-stack tr::after { content: ''; flex: 1 0 100%; order: -2; margin-bottom: -0.375rem; }
+        .table-stack td { display: block; min-width: 0; max-width: 100%; padding: 0; text-align: left; }
+        .table-stack td[data-label]::before { content: attr(data-label); margin-right: 0.375rem; font: 0.75rem/1rem var(--font-sans); color: var(--color-muted); }
+        .table-stack .stack-lead { flex: 1 1 0; order: -3; }
+        .table-stack .stack-aside { flex: none; order: -2; }
+        .table-stack .stack-wide { flex: 1 0 100%; order: -1; }
+        .table-stack .stack-last { flex: 1 0 100%; order: 1; }
+        .table-stack .stack-hidden { display: none; }
+        .table-stack a { position: relative; z-index: 1; }
+        .table-stack a.stack-link { position: static; }
+        .table-stack a.stack-link::after { content: ''; position: absolute; inset: 0; }
     }
 </style>

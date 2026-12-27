@@ -1,5 +1,5 @@
 <x-guest-layout title="Ganti kata sandi">
-    <form method="POST" action="{{ route('password.update') }}" class="flex flex-col gap-4 rounded-lg border border-line bg-panel p-5">
+    <form method="POST" action="{{ route('password.update') }}" class="flex flex-col gap-4 rounded-xl border border-line bg-panel p-4 sm:p-5">
         @csrf
         @method('PUT')
         <x-field name="current_password" label="Kata sandi saat ini">
@@ -14,6 +14,6 @@
         <button class="btn-primary">Simpan kata sandi</button>
     </form>
     @unless (auth()->user()->must_change_password)
-        <a href="{{ route('dashboard') }}" class="text-sm text-muted hover:text-ink">Kembali ke dashboard</a>
+        <a href="{{ route('dashboard') }}" class="text-sm text-accent underline">Kembali ke dashboard</a>
     @endunless
 </x-guest-layout>
