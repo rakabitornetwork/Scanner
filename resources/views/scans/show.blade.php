@@ -19,10 +19,10 @@
     </x-slot:actions>
 
     @if ($scan->notice)
-        <div class="rounded-md border-l-4 border-medium bg-panel px-4 py-3 text-sm break-words">{{ $scan->notice }}</div>
+        <x-notice>{{ $scan->notice }}</x-notice>
     @endif
 
-    <div class="rounded-lg border border-line bg-panel p-4" x-data="scanProgress({{ Js::from([
+    <div class="grid items-center gap-8 rounded-xl border border-line bg-panel p-5 md:grid-cols-[15rem_minmax(0,1fr)] md:p-8" x-data="scanProgress({{ Js::from([
         'url' => route('scans.state.show', $scan),
         'status' => $scan->status->value,
         'phase' => $scan->phase->label(),
@@ -30,6 +30,11 @@
         'requests' => $scan->requests_count,
         'isPolling' => in_array($scan->status, [App\Enums\ScanStatus::Queued, App\Enums\ScanStatus::Running, App\Enums\ScanStatus::Stopping], true),
     ]) }})">
+        <div>
+            <h2 class="mb-4 text-center text-sm text-muted">Skor keamanan</h2>
+            <x-score-gauge :value="$scan->security_score" :empty-text="$scan->status->isFinished() ? 'Scan berakhir tanpa skor.' : 'Skor muncul setelah scan selesai.'" />
+        </div>
+        <div class="min-w-0">
         <div class="flex flex-wrap items-center justify-between gap-3 text-sm">
             <span class="flex items-center gap-3"><x-scan-status :status="$scan->status" />
                 @unless ($scan->status->isFinished())
@@ -39,12 +44,12 @@
             <span class="text-muted tabular-nums"><span x-text="requests">{{ $scan->requests_count }}</span> request · <span x-text="progress">{{ $scan->progress }}</span>%</span>
         </div>
         <progress class="severity-bar progress-track mt-3 h-2 w-full" max="100" value="{{ $scan->progress }}" :value="progress" aria-label="Kemajuan scan"></progress>
-        <dl class="mt-4 grid grid-cols-2 gap-4 text-sm md:grid-cols-4">
-            <div><dt class="text-muted">Skor keamanan</dt><dd class="mt-1 text-lg"><x-score :value="$scan->security_score" /></dd></div>
+        <dl class="mt-6 grid grid-cols-2 gap-4 text-sm lg:grid-cols-3">
             <div><dt class="text-muted">Mulai</dt><dd class="mt-1">{{ $scan->started_at?->format('d/m/Y H:i:s') ?? ($scan->scheduled_at ? 'Dijadwalkan '.$scan->scheduled_at->format('d/m/Y H:i') : 'Menunggu worker') }}</dd></div>
             <div><dt class="text-muted">Selesai</dt><dd class="mt-1">{{ $scan->finished_at?->format('d/m/Y H:i:s') ?? '–' }}</dd></div>
             <div><dt class="text-muted">Endpoint</dt><dd class="mt-1 tabular-nums">{{ $endpointCount }}</dd></div>
         </dl>
+        </div>
     </div>
 
     <nav class="flex gap-1 border-b border-line text-sm" aria-label="Bagian scan">

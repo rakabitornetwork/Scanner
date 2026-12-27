@@ -1,5 +1,5 @@
-@foreach (['success' => 'border-good', 'warning' => 'border-medium', 'error' => 'border-critical'] as $type => $border)
+@foreach (['success' => 'good', 'warning' => 'medium', 'error' => 'critical'] as $type => $tone)
     @if (session($type))
-        <div role="status" class="rounded-md border-l-4 {{ $border }} bg-panel px-4 py-3 text-sm">{{ session($type) }}</div>
+        <x-notice :tone="$tone" role="status">{{ session($type) }}</x-notice>
     @endif
 @endforeach

@@ -22,7 +22,7 @@
     <div class="lg:grid lg:grid-cols-[14rem_minmax(0,1fr)]">
         <aside class="border-b border-line bg-panel lg:sticky lg:top-0 lg:flex lg:h-screen lg:flex-col lg:border-r lg:border-b-0">
             <div class="flex items-center justify-between px-5 py-4">
-                <a href="{{ route('dashboard') }}" class="font-semibold">Web Vuln Scanner</a>
+                <a href="{{ route('dashboard') }}" aria-label="Web Vuln Scanner, dashboard"><x-brand /></a>
                 <button type="button" class="btn lg:hidden" @click="menuOpen = ! menuOpen" :aria-expanded="menuOpen">Menu</button>
             </div>
             <nav class="flex-col gap-1 px-3 pb-3 lg:flex lg:flex-1" :class="menuOpen ? 'flex' : 'hidden lg:flex'" aria-label="Navigasi utama">
@@ -52,7 +52,7 @@
         <main class="mx-auto flex w-full max-w-7xl min-w-0 flex-col gap-6 px-4 py-6 lg:px-8">
             <header class="flex flex-wrap items-start justify-between gap-4">
                 <div class="min-w-0">
-                    <h1 class="text-2xl font-semibold text-balance">{{ $title }}</h1>
+                    <h1 class="text-3xl font-semibold tracking-tight text-balance">{{ $title }}</h1>
                     @isset($subtitle)
                         <div class="mt-1 text-sm break-words text-muted">{{ $subtitle }}</div>
                     @endisset

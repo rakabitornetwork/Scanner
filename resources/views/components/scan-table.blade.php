@@ -9,7 +9,7 @@
             <th class="th">Mode</th>
             <th class="th">Status</th>
             <th class="th text-right">Temuan</th>
-            <th class="th text-right">Skor</th>
+            <th class="th">Skor</th>
             <th class="th">Dibuat</th>
         </tr>
     </thead>
@@ -23,7 +23,7 @@
                 <td class="td">{{ $scan->mode->label() }}</td>
                 <td class="td"><x-scan-status :status="$scan->status" /></td>
                 <td class="td text-right tabular-nums">{{ $scan->findings_count }}</td>
-                <td class="td text-right"><x-score :value="$scan->security_score" /></td>
+                <td class="td"><x-score :value="$scan->security_score" /></td>
                 <td class="td whitespace-nowrap text-muted">{{ $scan->created_at->format('d/m/Y H:i') }}</td>
             </tr>
         @endforeach

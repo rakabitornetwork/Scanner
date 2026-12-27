@@ -3,26 +3,25 @@
         <a href="{{ route('targets.create') }}" class="btn-primary">Tambah target</a>
     </x-slot:actions>
 
-    <dl class="grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-line bg-line lg:grid-cols-4">
-        <div class="bg-panel p-4">
-            <dt class="text-sm text-muted">Skor keamanan rata-rata</dt>
-            <dd class="mt-1 text-3xl font-semibold">{{ $averageScore ?? '–' }}</dd>
-        </div>
-        <div class="bg-panel p-4">
-            <dt class="text-sm text-muted">Temuan belum selesai</dt>
-            <dd class="mt-1 text-3xl font-semibold">{{ $severityCounts->sum() }}</dd>
-        </div>
-        <div class="bg-panel p-4">
-            <dt class="text-sm text-muted">Scan aktif</dt>
-            <dd class="mt-1 text-3xl font-semibold">{{ $activeScanCount }}</dd>
-        </div>
-        <div class="bg-panel p-4">
-            <dt class="text-sm text-muted">Target</dt>
-            <dd class="mt-1 text-3xl font-semibold">{{ $targetCount }}</dd>
-        </div>
-    </dl>
+    <div class="grid gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+        <section class="grid items-center gap-8 rounded-xl border border-line bg-panel p-5 sm:grid-cols-2 sm:p-8">
+            <div>
+                <h2 class="mb-4 text-center text-sm text-muted">Skor keamanan rata-rata</h2>
+                <x-score-gauge :value="$averageScore" empty-text="Skor muncul setelah scan pertama selesai." />
+            </div>
+            <x-score-scale :value="$averageScore" />
+        </section>
+        <dl class="grid grid-cols-3 gap-px overflow-hidden rounded-xl border border-line bg-line lg:grid-cols-1">
+            @foreach (['Temuan belum selesai' => $severityCounts->sum(), 'Scan aktif' => $activeScanCount, 'Target' => $targetCount] as $label => $count)
+                <div class="flex flex-col justify-center bg-panel p-4 lg:px-6">
+                    <dt class="text-sm text-muted">{{ $label }}</dt>
+                    <dd class="mt-1 text-3xl font-semibold tabular-nums">{{ $count }}</dd>
+                </div>
+            @endforeach
+        </dl>
+    </div>
 
-    <div class="grid gap-6 lg:grid-cols-[20rem_minmax(0,1fr)]">
+    <div class="grid gap-6 items-start lg:grid-cols-[16rem_minmax(0,1fr)]">
         <x-panel title="Temuan per severity">
             @php $largestCount = max($severityCounts->max(), 1); @endphp
             <ul class="flex flex-col gap-3">
