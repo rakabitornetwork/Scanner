@@ -14,7 +14,9 @@ use App\Services\Scanner\LabMode;
 use App\Services\Scanner\ScanEngine;
 use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
 use Illuminate\Http\Client\Request;
+use Illuminate\Process\PendingProcess;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Process;
 use Tests\Fakes\FakeHostResolver;
 use Tests\TestCase;
 
@@ -208,6 +210,61 @@ class ScanEngineTest extends TestCase
 
         $this->assertSame(ScanStatus::Failed, $scan->refresh()->status);
         Http::assertSentCount(1);
+    }
+
+    public function test_finds_links_that_only_exist_after_javascript_ran(): void
+    {
+        config(['scanner.headless.binary' => 'chrome']);
+        $this->fakeSinglePageApp();
+        Process::fake(['*' => Process::result('<div id="app"><a href="/portal">p</a><a href="/logout">x</a><a href="https://elsewhere.example.org/">e</a></div>')]);
+        $scan = $this->scan(ScanMode::Passive);
+
+        $this->app->make(ScanEngine::class)->runSlice($scan);
+
+        $this->assertSame([self::BASE.'/', self::BASE.'/portal'], $scan->endpoints()->orderBy('id')->pluck('url')->all());
+        $this->assertSame(200, $scan->endpoints()->where('url', self::BASE.'/portal')->sole()->status_code);
+        $this->assertNull($scan->refresh()->notice);
+        Process::assertRan(fn (PendingProcess $process): bool => collect($process->command)->contains(
+            fn (string $argument): bool => preg_match('/^--host-resolver-rules=MAP shop\.example\.com [\d.]+:80, MAP \* ~NOTFOUND$/', $argument) === 1,
+        ) && ! in_array('--ignore-certificate-errors', $process->command, true));
+    }
+
+    public function test_warns_when_a_javascript_page_cannot_be_rendered(): void
+    {
+        $this->fakeSinglePageApp();
+        $scan = $this->scan(ScanMode::Passive);
+
+        $this->app->make(ScanEngine::class)->runSlice($scan);
+
+        $this->assertSame(ScanStatus::Completed, $scan->refresh()->status);
+        $this->assertStringContainsString('SCANNER_HEADLESS_BINARY', (string) $scan->notice);
+    }
+
+    public function test_does_not_render_pages_that_already_contain_links(): void
+    {
+        config(['scanner.headless.binary' => 'chrome']);
+        Process::fake();
+        Http::fake(['*' => Http::response('<script src="/app.js"></script><a href="/about">a</a>', 200, ['Content-Type' => 'text/html'])]);
+
+        $this->app->make(ScanEngine::class)->runSlice($this->scan(ScanMode::Passive));
+
+        Process::assertNothingRan();
+    }
+
+    public function test_crawls_the_start_urls_of_the_target(): void
+    {
+        $this->fakeVulnerableShop();
+        $target = Target::factory()->verified()->create(['base_url' => self::BASE.'/', 'start_urls' => ['/portal', self::BASE.'/hidden?id=1', 'https://elsewhere.example.org/']]);
+        $scan = $this->scan(ScanMode::Passive, $target);
+
+        $this->app->make(ScanEngine::class)->runSlice($scan);
+
+        $this->assertSame([self::BASE.'/portal', self::BASE.'/hidden?id=1'], $scan->endpoints()->where('source', 'start')->whereNotNull('crawled_at')->orderBy('id')->pluck('url')->all());
+    }
+
+    private function fakeSinglePageApp(): void
+    {
+        Http::fake(['*' => Http::response('<div id="app"></div><script type="module" src="/app.js"></script>', 200, ['Content-Type' => 'text/html'])]);
     }
 
     private function scan(ScanMode $mode, ?Target $target = null): Scan

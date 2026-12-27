@@ -27,6 +27,9 @@ class TargetControllerTest extends TestCase
             'host header' => [['auth_headers' => 'Host: internal'], 'auth_headers', 'tidak diizinkan'],
             'cookie with line break' => [['auth_cookie' => "a=b\r\nX: y"], 'auth_cookie', 'tidak valid'],
             'scheme' => [['base_url' => 'ftp://app.example.com/'], 'base_url', 'http atau https'],
+            'start URL on another host' => [['start_urls' => "/portal\nhttps://elsewhere.example.org/"], 'start_urls', 'elsewhere.example.org'],
+            'start URL outside the scope pattern' => [['scope_regex' => '/app/', 'start_urls' => '/portal'], 'start_urls', '/portal'],
+            'start URL that logs out' => [['start_urls' => '/logout'], 'start_urls', 'logout'],
             'lab profile while lab mode is off' => [['lab_mode' => '1'], 'lab_mode', 'halaman Pengaturan'],
         ];
     }
@@ -50,6 +53,17 @@ class TargetControllerTest extends TestCase
         $this->assertSame(['cookie' => 'sid=plain-secret', 'headers' => ['X-Api-Key' => 'header-secret']], $target->auth_encrypted);
         $this->assertStringNotContainsString('secret', (string) DB::table('targets')->value('auth_encrypted'));
         $this->assertDatabaseHas('audit_logs', ['action' => 'target.created', 'target_id' => $target->id]);
+    }
+
+    public function test_stores_start_urls_and_shows_them_in_the_form(): void
+    {
+        $this->actingAs(User::factory()->create())->post(route('targets.store'), $this->input([
+            'start_urls' => "/portal\r\n\r\n /vpn?id=1 \r\n/portal",
+        ]))->assertValid();
+
+        $target = Target::sole();
+        $this->assertSame(['/portal', '/vpn?id=1'], $target->start_urls);
+        $this->get(route('targets.edit', $target))->assertOk()->assertSee("/portal\n/vpn?id=1</textarea>", false);
     }
 
     /**

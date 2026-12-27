@@ -32,7 +32,7 @@ Arahkan document root ke folder `public/`. Di produksi, setel `APP_ENV=productio
 | `SCANNER_MAX_REQUESTS` | `3000` | Batas request per scan |
 | `SCANNER_REQUEST_TIMEOUT` | `10` | Batas waktu request dalam detik |
 | `SCANNER_VERIFICATION_DAYS` | `90` | Masa berlaku verifikasi kepemilikan |
-| `SCANNER_HEADLESS_BINARY` | kosong | Path Chrome/Chromium untuk verifikasi DOM XSS (opsional) |
+| `SCANNER_HEADLESS_BINARY` | kosong | Path Chrome/Chromium untuk menemukan halaman aplikasi JavaScript (SPA) dan memverifikasi DOM XSS (opsional) |
 
 Pengaturan lain ada di `config/scanner.php`.
 
@@ -49,6 +49,8 @@ Pengaturan lain ada di `config/scanner.php`.
 | Aktif | Crawl lengkap dengan robots.txt dan sitemap, berkas sensitif, probe XSS, SQLi, open redirect, path traversal, SSRF |
 | Penuh | Keduanya |
 
+Halaman yang dibangun dengan JavaScript (Inertia, React, Vue, dan sejenisnya) dirender dengan Chrome untuk menemukan tautan dan formulirnya, bila `SCANNER_HEADLESS_BINARY` disetel. Chrome berjalan tanpa login, jadi untuk halaman SPA di balik login, isi **URL awal** pada target. Endpoint yang hanya dipanggil lewat JavaScript (`fetch`/XHR) tidak ditemukan.
+
 **Jeda** dapat dilanjutkan. **Hentikan** menyimpan hasil parsial tanpa skor. **Batalkan** langsung mengakhiri scan.
 
 ## Pengaman
@@ -56,6 +58,7 @@ Pengaturan lain ada di `config/scanner.php`.
 - **Scope lock:** hanya host dan port target, ditambah pola regex opsional. Redirect tidak diikuti otomatis.
 - **Anti-SSRF:** semua alamat hasil resolusi diperiksa, lalu cURL dikunci ke alamat itu agar DNS rebinding tidak berpengaruh. Metadata cloud dan link-local selalu diblokir, termasuk untuk lab. Target lab yang mengarah ke alamat publik ditolak.
 - **Tanpa perubahan data:** formulir POST hanya diuji pada target lab. Tautan seperti logout dan hapus dilewati (`dangerous_url_pattern`).
+- **Chrome:** hanya dapat menjangkau alamat dan port target, dan tidak pernah menerima kredensial. Request yang dibuat JavaScript halaman tidak ikut dihitung dalam batas laju dan batas request.
 - **Circuit breaker:** lima kegagalan berturut-turut menjeda scan.
 - **Kredensial:** dienkripsi, tidak dikirim lewat HTTP bila target memakai HTTPS, dan tidak dikirim bila sertifikat tidak valid (kecuali lab).
 - **Bukti:** nilai yang tampak seperti rahasia disamarkan sebelum disimpan. Isi `.env` dan berkas sistem tidak pernah disimpan.
@@ -126,7 +129,9 @@ journalctl -u 'webvulnscanner@*' -f
 
 Dua worker sesuai dengan `SCANNER_CONCURRENT_SCANS=2`. Setelah memperbarui kode, jalankan `php artisan queue:restart`.
 
-### Worker headless (opsional)
+### Worker headless untuk DOM XSS (opsional)
+
+Worker di atas sudah memakai Chrome untuk menemukan halaman. Worker ini hanya diperlukan untuk verifikasi DOM XSS setelah scan Aktif atau Penuh.
 
 Setel `SCANNER_HEADLESS_BINARY=/usr/bin/google-chrome`, lalu salin unit di atas menjadi `webvulnscanner-headless.service` dengan perintah berikut. Jangan jalankan sebagai root.
 
@@ -167,7 +172,7 @@ docker run --rm -d --name juice-shop -p 127.0.0.1:3000:3000 bkimminich/juice-sho
 docker run --rm -d --name dvwa -p 127.0.0.1:4280:80 vulnerables/web-dvwa
 ```
 
-Aktifkan mode lab di halaman **Pengaturan** (meminta kata sandi, langsung berlaku tanpa memulai ulang worker), tambahkan `http://127.0.0.1:3000/` atau `http://127.0.0.1:4280/` dengan profil lab, lalu jalankan mode Penuh. DVWA memerlukan cookie login, misalnya `PHPSESSID=...; security=low`. Juice Shop adalah SPA, sehingga crawler tanpa JavaScript hanya menemukan sebagian endpoint-nya. Nonaktifkan mode lab setelah selesai.
+Aktifkan mode lab di halaman **Pengaturan** (meminta kata sandi, langsung berlaku tanpa memulai ulang worker), tambahkan `http://127.0.0.1:3000/` atau `http://127.0.0.1:4280/` dengan profil lab, lalu jalankan mode Penuh. DVWA memerlukan cookie login, misalnya `PHPSESSID=...; security=low`. Juice Shop adalah SPA, jadi setel `SCANNER_HEADLESS_BINARY` lebih dulu. Nonaktifkan mode lab setelah selesai.
 
 ## Pengembangan
 

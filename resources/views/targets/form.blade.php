@@ -10,6 +10,9 @@
         <x-field name="scope_regex" label="Pola scope (opsional)" hint="Ekspresi reguler yang harus cocok dengan URL lengkap, misalnya /app/ untuk membatasi ke satu bagian situs.">
             <input id="scope_regex" name="scope_regex" value="{{ old('scope_regex', $target->scope_regex) }}" class="input font-mono" maxlength="500">
         </x-field>
+        <x-field name="start_urls" label="URL awal (opsional)" hint="Satu URL atau path per baris, misalnya /portal. Untuk halaman yang tidak ditautkan, atau aplikasi JavaScript yang halamannya tidak ditemukan otomatis.">
+            <textarea id="start_urls" name="start_urls" rows="4" class="input font-mono" maxlength="20000">{{ old('start_urls', implode("\n", $target->start_urls ?? [])) }}</textarea>
+        </x-field>
         @if ($isLabModeEnabled || $target->lab_mode)
             <div>
                 <label class="flex items-start gap-2 text-sm">

@@ -60,7 +60,7 @@ class TargetController extends Controller
     public function update(TargetRequest $request, Target $target): RedirectResponse
     {
         if ($this->hasActiveScan($target)) {
-            return back()->withInput($request->safe()->only(['name', 'base_url', 'scope_regex']))
+            return back()->withInput($request->safe()->only(['name', 'base_url', 'scope_regex', 'start_urls']))
                 ->with('error', 'Hentikan scan yang masih aktif sebelum mengubah target.');
         }
 

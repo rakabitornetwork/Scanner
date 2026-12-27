@@ -35,14 +35,9 @@ class DomReflectionScanner
         private SecurityScorer $scorer,
     ) {}
 
-    public function isEnabled(): bool
-    {
-        return filled(config('scanner.headless.binary'));
-    }
-
     public function scan(Scan $scan): void
     {
-        if (! $this->isEnabled() || ! $scan->target->isAuthorizedForScanning()) {
+        if (! $this->browser->isEnabled() || ! $scan->target->isAuthorizedForScanning()) {
             return;
         }
 
@@ -93,7 +88,7 @@ class DomReflectionScanner
             return collect();
         }
 
-        $dom = $this->browser->render($url.'#'.$payloads[self::FRAGMENT], $client->pin($url))
+        $dom = $this->browser->render($url.'#'.$payloads[self::FRAGMENT], $client->pin($url), $client->isTlsTrusted())
             ?? throw new RequestFailedException('Halaman tidak dapat dirender oleh headless browser.');
 
         return collect($payloads)

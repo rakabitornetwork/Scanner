@@ -21,6 +21,20 @@ class Crawler
 
     private const int MAX_SITEMAP_URLS = 100;
 
+    private const string LINKS = 'a[href], area[href], iframe[src], frame[src]';
+
+    private const string EMPTY_APP_ROOT = '#app:empty, #root:empty, #__next:empty, #__nuxt:empty, [data-page]:empty';
+
+    /**
+     * Whether a URL is in scope, safe to request and not a static file.
+     */
+    public static function isCrawlable(TargetScope $scope, string $url): bool
+    {
+        return $scope->contains($url)
+            && ! $scope->isDangerous($url)
+            && preg_match(self::STATIC_ASSET, (string) parse_url($url, PHP_URL_PATH)) !== 1;
+    }
+
     /**
      * Queue a URL for crawling when it is in scope, safe to request and not known yet.
      */
@@ -28,7 +42,7 @@ class Crawler
     {
         $url = Str::before($url, '#');
 
-        if (! $scope->contains($url) || $scope->isDangerous($url) || preg_match(self::STATIC_ASSET, (string) parse_url($url, PHP_URL_PATH)) === 1) {
+        if (! self::isCrawlable($scope, $url)) {
             return null;
         }
 
@@ -72,15 +86,40 @@ class Crawler
             return;
         }
 
-        if (! $exchange->isHtml() || $from->depth >= config('scanner.limits.max_depth')) {
-            return;
+        if ($exchange->isHtml()) {
+            $this->discoverInHtml($scan, $scope, $from, $exchange->url, $exchange->body);
+        }
+    }
+
+    /**
+     * Whether a page is an empty shell whose links and forms only appear after its scripts ran.
+     */
+    public function needsRendering(Endpoint $endpoint, HttpExchange $exchange): bool
+    {
+        if (! $exchange->isHtml() || ! $exchange->isSuccessful() || $endpoint->depth >= config('scanner.limits.max_depth')) {
+            return false;
         }
 
         $document = HTMLDocument::createFromString($exchange->body, LIBXML_NOERROR);
-        $base = $document->querySelector('base[href]')?->getAttribute('href');
-        $baseUrl = $base ? (ScanHttpClient::resolve($exchange->url, $base) ?? $exchange->url) : $exchange->url;
 
-        foreach ($document->querySelectorAll('a[href], area[href], iframe[src], frame[src]') as $element) {
+        return $document->querySelector('script') !== null
+            && ($document->querySelector(self::EMPTY_APP_ROOT) !== null || $document->querySelector(self::LINKS.', form') === null);
+    }
+
+    /**
+     * Queue the links and forms of a page, given as received or as rendered by a browser.
+     */
+    public function discoverInHtml(Scan $scan, TargetScope $scope, Endpoint $from, string $pageUrl, string $html): void
+    {
+        if ($from->depth >= config('scanner.limits.max_depth')) {
+            return;
+        }
+
+        $document = HTMLDocument::createFromString($html, LIBXML_NOERROR);
+        $base = $document->querySelector('base[href]')?->getAttribute('href');
+        $baseUrl = $base ? (ScanHttpClient::resolve($pageUrl, $base) ?? $pageUrl) : $pageUrl;
+
+        foreach ($document->querySelectorAll(self::LINKS) as $element) {
             $url = ScanHttpClient::resolve($baseUrl, $element->getAttribute('href') ?? $element->getAttribute('src') ?? '');
 
             if ($url !== null) {
@@ -90,6 +129,20 @@ class Crawler
 
         foreach ($document->querySelectorAll('form') as $form) {
             $this->enqueueForm($scan, $scope, $form, $baseUrl, $from->depth + 1);
+        }
+    }
+
+    /**
+     * Queue the pages the operator listed for the target.
+     */
+    public function seedFromStartUrls(Scan $scan, TargetScope $scope): void
+    {
+        foreach ($scan->target->start_urls ?? [] as $startUrl) {
+            $url = ScanHttpClient::resolve($scan->target->base_url, $startUrl);
+
+            if ($url !== null) {
+                $this->enqueue($scan, $scope, $url, 'start', 0);
+            }
         }
     }
 

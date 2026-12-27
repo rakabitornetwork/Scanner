@@ -15,6 +15,7 @@ use App\Models\Endpoint;
 use App\Models\Scan;
 use App\Services\Scanner\Active\ActiveScanner;
 use App\Services\Scanner\Active\ExposureCheck;
+use App\Services\Scanner\Active\HeadlessBrowser;
 use App\Services\Scanner\Http\HttpExchange;
 use App\Services\Scanner\Http\ScanHttpClient;
 use App\Services\Scanner\Http\ScanHttpClientFactory;
@@ -39,6 +40,7 @@ class ScanEngine
         private FindingRecorder $recorder,
         private SecurityScorer $scorer,
         private ScanDiffer $differ,
+        private HeadlessBrowser $browser,
     ) {}
 
     /**
@@ -98,7 +100,7 @@ class ScanEngine
 
         $this->differ->verifyFixes($scan);
 
-        if ($scan->mode->coversActive() && filled(config('scanner.headless.binary'))) {
+        if ($scan->mode->coversActive() && $this->browser->isEnabled()) {
             VerifyDomReflectionJob::dispatch($scan);
         }
     }
@@ -118,6 +120,7 @@ class ScanEngine
     {
         $baseUrl = $scan->target->base_url;
         $base = $this->crawler->store($scan, 'GET', $baseUrl, UrlKey::query($baseUrl), 'base', 0);
+        $this->crawler->seedFromStartUrls($scan, $client->scope());
         $tls = $this->passiveScanner->inspectTls($client, $baseUrl);
 
         if ($tls !== null && ! $tls->isTrusted()) {
@@ -252,8 +255,29 @@ class ScanEngine
         $endpoint->update(['tech_fingerprint' => $this->passiveScanner->fingerprint($exchange)]);
         $this->crawler->discover($scan, $client->scope(), $endpoint, $exchange);
 
+        if ($this->crawler->needsRendering($endpoint, $exchange)) {
+            $this->discoverRendered($scan, $client, $endpoint, $exchange);
+        }
+
         if ($scan->mode->coversPassive()) {
             $this->recordAll($scan, $endpoint, $this->passiveScanner->analyze($exchange));
+        }
+    }
+
+    /**
+     * Find links that only exist after JavaScript ran, or tell the operator that they may be missing.
+     */
+    private function discoverRendered(Scan $scan, ScanHttpClient $client, Endpoint $endpoint, HttpExchange $exchange): void
+    {
+        $html = $this->browser->isEnabled()
+            ? $this->browser->render($exchange->url, $client->pin($exchange->url), $client->isTlsTrusted())
+            : null;
+
+        if ($html !== null) {
+            $this->crawler->discoverInHtml($scan, $client->scope(), $endpoint, $exchange->url, $html);
+        } elseif ($scan->notice === null) {
+            $reason = $this->browser->isEnabled() ? 'Chrome gagal merendernya' : 'SCANNER_HEADLESS_BINARY belum disetel';
+            $this->transition($scan, ['notice' => Str::limit("Sebagian halaman dibangun dengan JavaScript dan {$reason} ({$exchange->url}), sehingga tautannya dapat terlewat. Tambahkan halaman penting di URL awal target.", 900)]);
         }
     }
 

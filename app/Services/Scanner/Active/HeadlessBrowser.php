@@ -10,10 +10,16 @@ use Illuminate\Support\Str;
 
 class HeadlessBrowser
 {
+    public function isEnabled(): bool
+    {
+        return filled(config('scanner.headless.binary'));
+    }
+
     /**
-     * Return the serialized DOM after scripts ran. The browser can reach the pinned address only.
+     * Return the serialized DOM after scripts ran. The browser can reach the pinned address and port only,
+     * and never receives credentials, so an invalid certificate may be accepted.
      */
-    public function render(string $url, PinnedHost $pin): ?string
+    public function render(string $url, PinnedHost $pin, bool $isTlsTrusted = true): ?string
     {
         $profile = sys_get_temp_dir().'/webvulnscanner-'.Str::random(16);
 
@@ -31,6 +37,7 @@ class HeadlessBrowser
                 '--force-webrtc-ip-handling-policy=disable_non_proxied_udp',
                 "--user-data-dir={$profile}",
                 '--host-resolver-rules='.$this->resolverRules($pin),
+                ...($isTlsTrusted ? [] : ['--ignore-certificate-errors']),
                 '--virtual-time-budget=4000',
                 '--dump-dom',
                 $url,
@@ -46,8 +53,8 @@ class HeadlessBrowser
 
     private function resolverRules(PinnedHost $pin): string
     {
-        return $pin->host === $pin->ip
-            ? "MAP * ~NOTFOUND, EXCLUDE {$pin->ip}"
-            : "MAP {$pin->host} {$pin->bracketedIp()}, MAP * ~NOTFOUND";
+        $host = $pin->host === $pin->ip ? $pin->bracketedIp() : $pin->host;
+
+        return "MAP {$host} {$pin->bracketedIp()}:{$pin->port}, MAP * ~NOTFOUND";
     }
 }

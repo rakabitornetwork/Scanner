@@ -54,6 +54,11 @@ class ScanHttpClient
         $this->tlsTrusted = false;
     }
 
+    public function isTlsTrusted(): bool
+    {
+        return $this->tlsTrusted;
+    }
+
     /**
      * @param  array<string, string>  $headers
      *

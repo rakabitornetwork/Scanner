@@ -70,11 +70,12 @@ return [
 
     /*
     |--------------------------------------------------------------------------
-    | Optional Headless Worker
+    | Optional Headless Browser
     |--------------------------------------------------------------------------
     |
-    | Path of a Chrome or Chromium binary used to verify DOM reflections on the
-    | separate "headless" queue. Leave empty to disable the feature.
+    | Path of a Chrome or Chromium binary. Scan workers use it to find links on
+    | pages built with JavaScript, and the separate "headless" queue uses it to
+    | verify DOM reflections. Leave empty to disable both.
     |
     */
 

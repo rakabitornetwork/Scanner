@@ -12,7 +12,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Str;
 
-#[Fillable(['name', 'base_url', 'scope_regex', 'auth_encrypted', 'lab_mode'])]
+#[Fillable(['name', 'base_url', 'scope_regex', 'start_urls', 'auth_encrypted', 'lab_mode'])]
 #[Hidden(['auth_encrypted', 'verification_token'])]
 class Target extends Model
 {
@@ -48,6 +48,7 @@ class Target extends Model
         return [
             'auth_encrypted' => 'encrypted:array',
             'lab_mode' => 'boolean',
+            'start_urls' => 'array',
             'verified_at' => 'datetime',
         ];
     }
