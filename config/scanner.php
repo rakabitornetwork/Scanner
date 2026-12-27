@@ -58,6 +58,28 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Public Quick Check
+    |--------------------------------------------------------------------------
+    |
+    | Lets anyone, without login or proof of ownership, check the front page of
+    | a public site. The limits protect this server and the checked sites. The
+    | time limit stops new requests, so a slow request may still finish.
+    |
+    */
+
+    'quick_check' => [
+        'enabled' => (bool) env('SCANNER_QUICK_CHECK', true),
+        'per_minute' => 5,
+        'per_hour' => 20,
+        'global_per_hour' => (int) env('SCANNER_QUICK_CHECK_GLOBAL_PER_HOUR', 200),
+        'concurrent' => 3,
+        'cache_seconds' => 600,
+        'max_redirects' => 3,
+        'time_limit' => 20,
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
     | Dangerous URL Pattern
     |--------------------------------------------------------------------------
     |
